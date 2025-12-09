@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#121220">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>Album of the Day</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-header">
+    <header>
+      <div class="header-content">
+        <h1>Album of the Day</h1>
+        <button id="add-btn">+ Add Album</button>
+      </div>
+      <button id="data-menu-btn" class="data-menu-btn" title="Data Management">&#8942;</button>
+    </header>
+
+    <nav class="nav-bar">
+      <div class="nav-content">
+        <div class="nav-tabs-wrapper">
+          <div class="nav-tabs" id="nav-tabs"></div>
+        </div>
+        <div class="nav-controls">
+          <div class="search-box">
+            <input type="text" id="search-input" placeholder="Search albums..." />
+            <button id="clear-search-btn" class="clear-search-btn hidden">&times;</button>
+          </div>
+          <button id="filter-toggle-btn" class="filter-toggle-btn">Filters</button>
+          <div class="sort-box">
+            <select id="sort-select">
+              <option value="date-asc">Date (oldest first)</option>
+              <option value="date-desc">Date (newest first)</option>
+              <option value="rating-desc">Rating (high to low)</option>
+              <option value="rating-asc">Rating (low to high)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div id="filter-panel" class="filter-panel hidden">
+      <div class="filter-content">
+        <div class="filter-group">
+          <label>Rating Range</label>
+          <div class="filter-range">
+            <input type="number" id="rating-min" placeholder="Min" min="0" max="10" step="0.1" />
+            <span>to</span>
+            <input type="number" id="rating-max" placeholder="Max" min="0" max="10" step="0.1" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Release Year Range</label>
+          <div class="filter-range">
+            <input type="number" id="release-year-min" placeholder="From" min="1900" max="2100" />
+            <span>to</span>
+            <input type="number" id="release-year-max" placeholder="To" min="1900" max="2100" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Date Listened Range</label>
+          <div class="filter-range">
+            <input type="date" id="date-min" />
+            <span>to</span>
+            <input type="date" id="date-max" />
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button id="apply-filters-btn" class="btn-primary">Apply Filters</button>
+          <button id="clear-filters-btn" class="btn-secondary">Clear Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="data-dropdown" class="data-dropdown hidden">
+    <button id="export-btn" class="dropdown-item">Export Albums (JSON)</button>
+    <button id="import-btn" class="dropdown-item">Import Albums (JSON)</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" />
+  </div>
+
+  <main id="album-container"></main>
+
+  <div id="loading-indicator" class="loading-indicator hidden">
+    <div class="loading-spinner"></div>
+  </div>
+
+
+  <div id="modal" class="modal-container hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h2 id="modal-title">Add Album</h2>
+      <div class="form-group">
+        <label for="spotify-link">Spotify Album Link (optional)</label>
+        <div class="spotify-input-group">
+          <input type="url" id="spotify-link" placeholder="Paste Spotify album URL to auto-fill" />
+          <button id="fetch-spotify-btn" class="btn-fetch">Fetch</button>
+        </div>
+        <div id="spotify-status" class="spotify-status"></div>
+      </div>
+      <div class="form-group">
+        <label for="album-name">Album Name</label>
+        <input type="text" id="album-name" placeholder="Enter album name" />
+      </div>
+      <div class="form-group">
+        <label for="artist-name">Artist Name</label>
+        <input type="text" id="artist-name" placeholder="Enter artist name" />
+      </div>
+      <div class="form-group">
+        <label for="album-cover">Album Cover URL</label>
+        <input type="url" id="album-cover" placeholder="Paste image URL" />
+      </div>
+      <div class="form-group">
+        <label for="release-year">Release Year</label>
+        <input type="number" id="release-year" placeholder="e.g. 2023" min="1900" max="2100" />
+      </div>
+      <div class="form-group">
+        <label for="listen-date">Date Listened</label>
+        <input type="date" id="listen-date" />
+      </div>
+      <div class="form-group">
+        <label for="album-rating">Rating: <span id="rating-display">5.0</span>/10</label>
+        <input type="range" id="album-rating" min="0" max="100" value="50" step="1" />
+      </div>
+      <div class="form-group">
+        <label for="album-notes">Notes</label>
+        <textarea id="album-notes" placeholder="Your thoughts on this album..." rows="4"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <button id="save-btn" class="btn-primary">Save Album</button>
+        <button id="cancel-btn" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal-container hidden">
+    <div class="modal-overlay"></div>
+    <div class="detail-content">
+      <button id="close-detail" class="close-btn">&times;</button>
+      <div class="detail-header">
+        <img id="detail-cover" src="" alt="Album Cover" loading="lazy" />
+        <div class="detail-info">
+          <h2 id="detail-album"></h2>
+          <h3 id="detail-artist"></h3>
+          <div class="detail-meta">
+            <span id="detail-date"></span>
+            <span id="detail-rating" class="rating-badge"></span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-notes">
+        <div id="detail-notes-container" class="notes-container">
+          <p id="detail-notes-text"></p>
+          <button id="read-more-btn" class="read-more-btn hidden">Read more</button>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button id="edit-btn" class="btn-primary">Edit</button>
+        <button id="delete-btn" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal-container hidden">
+    <div class="modal-overlay"></div>
+    <div class="stats-content">
+      <button id="close-stats" class="close-btn">&times;</button>
+      <h2 id="stats-title">Statistics</h2>
+      <div id="stats-body"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
